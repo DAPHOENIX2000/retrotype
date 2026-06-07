@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetroType</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1c0f00;font-family:'Inter',sans-serif;min-height:100vh;display:flex;flex-direction:column;color:#f2e4c8}
+
+/* TOOLBAR */
+.toolbar{background:linear-gradient(90deg,#1c0f00,#2d1a05);border-bottom:1px solid rgba(212,169,106,.2);padding:.8rem 1.5rem;display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.app-name{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:#d4a96a;margin-right:.5rem;letter-spacing:-.5px}
+.app-name em{color:#c0392b;font-style:normal}
+.tbtn{background:rgba(212,169,106,.1);border:1px solid rgba(212,169,106,.2);color:#d4a96a;font-family:'Special Elite',cursive;padding:.4rem .9rem;cursor:pointer;font-size:.8rem;border-radius:4px;transition:all .15s;white-space:nowrap}
+.tbtn:hover{background:rgba(212,169,106,.2);border-color:rgba(212,169,106,.5)}
+.tbtn.active{background:rgba(212,169,106,.25);border-color:#d4a96a}
+select.tbtn{cursor:pointer}
+.wc-pill{font-family:'Special Elite',cursive;font-size:.78rem;color:rgba(212,169,106,.5);background:rgba(0,0,0,.3);border:1px solid rgba(212,169,106,.1);padding:.4rem .9rem;border-radius:4px;margin-left:auto}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:240px 1fr;flex:1;min-height:0}
+
+/* SIDEBAR */
+.sidebar{background:rgba(0,0,0,.4);border-right:1px solid rgba(212,169,106,.1);padding:1.2rem;display:flex;flex-direction:column;gap:1.5rem;overflow-y:auto;max-height:calc(100vh - 52px);position:sticky;top:52px}
+.sb-head{font-family:'Playfair Display',serif;font-size:.7rem;font-weight:700;color:rgba(212,169,106,.4);text-transform:uppercase;letter-spacing:.15em;margin-bottom:.7rem}
+.prompt-card{background:rgba(212,169,106,.06);border:1px solid rgba(212,169,106,.1);border-radius:8px;padding:.9rem;cursor:pointer;transition:all .2s;margin-bottom:.5rem}
+.prompt-card:hover{background:rgba(212,169,106,.12);border-color:rgba(212,169,106,.3);transform:translateX(3px)}
+.p-genre{font-size:.58rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(212,169,106,.4);margin-bottom:.3rem}
+.p-text{font-family:'Special Elite',cursive;font-size:.78rem;color:rgba(242,228,200,.7);line-height:1.5}
+.use-it{font-size:.62rem;color:rgba(192,57,43,.7);margin-top:.4rem;transition:color .15s}
+.prompt-card:hover .use-it{color:#c0392b}
+
+.goal-block{background:rgba(0,0,0,.3);border:1px solid rgba(212,169,106,.1);border-radius:8px;padding:.9rem}
+.goal-nums{display:flex;justify-content:space-between;font-family:'Special Elite',cursive;font-size:.72rem;color:rgba(212,169,106,.5);margin-bottom:.4rem}
+.gbar{background:rgba(255,255,255,.05);height:6px;border-radius:3px;overflow:hidden}
+.gfill{height:100%;background:linear-gradient(90deg,#c0392b,#d4a96a);border-radius:3px;transition:width .4s}
+.gmsg{font-size:.65rem;color:rgba(212,169,106,.4);margin-top:.4rem;font-style:italic}
+
+.sess-block{background:rgba(0,0,0,.3);border:1px solid rgba(212,169,106,.1);border-radius:8px;padding:.9rem;display:flex;flex-direction:column;gap:.4rem}
+.sess-row{display:flex;justify-content:space-between;font-size:.75rem;color:rgba(212,169,106,.4)}
+.sess-row strong{color:#d4a96a}
+
+.draft-item{background:rgba(212,169,106,.06);border:1px solid rgba(212,169,106,.1);border-radius:6px;padding:.7rem;margin-bottom:.4rem;cursor:pointer;transition:all .15s;display:flex;justify-content:space-between;align-items:flex-start}
+.draft-item:hover{background:rgba(212,169,106,.12);border-color:rgba(212,169,106,.25)}
+.di-title{font-family:'Special Elite',cursive;font-size:.75rem;color:rgba(242,228,200,.7);line-height:1.3}
+.di-meta{font-size:.6rem;color:rgba(212,169,106,.3);margin-top:.2rem}
+.di-del{background:none;border:none;color:rgba(192,57,43,.3);cursor:pointer;font-size:.85rem;transition:color .15s;flex-shrink:0;padding:0 0 0 .4rem}
+.di-del:hover{color:#c0392b}
+
+/* PAPER AREA */
+.paper-area{display:flex;flex-direction:column;background:linear-gradient(160deg,#d4c4a0,#f2e4c8 10%,#ede0c4 100%);min-height:calc(100vh - 52px);position:relative;overflow:hidden}
+/* Grain overlay */
+.paper-area::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4}
+/* Ruled lines */
+.paper-area::after{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(transparent,transparent 31px,rgba(180,150,100,.25) 31px,rgba(180,150,100,.25) 32px);pointer-events:none;z-index:0}
+/* Red margin line */
+.margin-line{position:absolute;left:90px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,rgba(192,57,43,.15),rgba(192,57,43,.3),rgba(192,57,43,.15));z-index:1;pointer-events:none}
+.paper-inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column}
+#editor{font-family:'Special Elite',cursive;font-size:1.05rem;color:#1a0e05;background:transparent;border:none;outline:none;width:100%;flex:1;resize:none;line-height:32px;padding:2rem 2rem 2rem 6.5rem;caret-color:#c0392b;min-height:600px}
+#editor::placeholder{color:rgba(26,14,5,.3)}
+.paper-footer{position:relative;z-index:2;background:rgba(200,180,140,.3);border-top:1px solid rgba(180,150,100,.3);padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.pf-stat{font-family:'Special Elite',cursive;font-size:.72rem;color:rgba(26,14,5,.4);background:rgba(255,255,255,.3);padding:.25rem .6rem;border-radius:4px}
+.save-draft-btn{font-family:'Special Elite',cursive;background:#c0392b;color:#f2e4c8;border:none;padding:.45rem 1rem;cursor:pointer;font-size:.78rem;border-radius:4px;transition:all .15s}
+.save-draft-btn:hover{background:#a93226}
+
+@media(max-width:680px){.layout{grid-template-columns:1fr}.sidebar{display:none}.paper-area{min-height:70vh}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="app-name">Retro<em>Type</em></div>
+  <button class="tbtn" onclick="newDoc()">+ New</button>
+  <button class="tbtn" onclick="saveDraft()">Save</button>
+  <button class="tbtn" onclick="exportPDF()">Print</button>
+  <select class="tbtn" id="gsel" onchange="setGoal()">
+    <option value="0">No goal</option>
+    <option value="100">100 words</option>
+    <option value="250" selected>250 words</option>
+    <option value="500">500 words</option>
+    <option value="1000">1000 words</option>
+  </select>
+  <label class="tbtn" style="display:flex;align-items:center;gap:.4rem"><input type="checkbox" id="snd" checked>Sound</label>
+  <div class="wc-pill" id="wcp">0 words</div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div>
+      <div class="sb-head">Writing Prompts</div>
+      <div id="prompts"></div>
+    </div>
+    <div>
+      <div class="sb-head">Word Goal</div>
+      <div class="goal-block">
+        <div class="goal-nums"><span id="gw">0</span><span id="gt">/ 250</span></div>
+        <div class="gbar"><div class="gfill" id="gf" style="width:0%"></div></div>
+        <div class="gmsg" id="gm">Start typing...</div>
+      </div>
+    </div>
+    <div>
+      <div class="sb-head">Session Stats</div>
+      <div class="sess-block">
+        <div class="sess-row">Time <strong id="stime">0:00</strong></div>
+        <div class="sess-row">WPM <strong id="swpm">0</strong></div>
+        <div class="sess-row">Keystrokes <strong id="skeys">0</strong></div>
+      </div>
+    </div>
+    <div>
+      <div class="sb-head">Saved Drafts (<span id="dc">0</span>)</div>
+      <div id="drafts"></div>
+    </div>
+  </div>
+
+  <div class="paper-area">
+    <div class="margin-line"></div>
+    <div class="paper-inner">
+      <textarea id="editor" placeholder="Begin your story here...&#10;&#10;Every great work starts with a single sentence."></textarea>
+      <div class="paper-footer">
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <span class="pf-stat" id="psen">0 sentences</span>
+          <span class="pf-stat" id="ppar">0 paragraphs</span>
+          <span class="pf-stat" id="pread">~1 min read</span>
+        </div>
+        <button class="save-draft-btn" onclick="saveDraft()">Save Draft →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROMPTS=[
+  {genre:'Mystery',text:'A letter arrives for someone who died ten years ago.'},
+  {genre:'Sci-Fi',text:'The last human discovers they\'ve been wrong about being the last.'},
+  {genre:'Romance',text:'Two strangers reach for the same rare book at a library sale.'},
+  {genre:'Horror',text:'Every mirror in the house shows a room that doesn\'t exist.'},
+  {genre:'Adventure',text:'The map was right — but the island moves.'},
+  {genre:'Drama',text:'She finds her father\'s journal. He wrote about a family she never knew.'},
+  {genre:'Thriller',text:'The voicemail is from your own number. The voice is yours. It\'s a warning.'},
+  {genre:'Fantasy',text:'The dragon has guarded the treasure for 500 years. Today it asks for help.'},
+];
+
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+let actx,goal=250,keys=0,startTime=null,timer=null,prevPct=0;
+const ed=document.getElementById('editor');
+
+const shown=[...PROMPTS].sort(()=>Math.random()-.5).slice(0,4);
+document.getElementById('prompts').innerHTML=shown.map((p,i)=>`
+  <div class="prompt-card" onclick="usePrompt(${i})">
+    <div class="p-genre">${p.genre}</div>
+    <div class="p-text">${p.text}</div>
+    <div class="use-it">→ Use this prompt</div>
+  </div>`).join('');
+
+function usePrompt(i){
+  if(ed.value&&!confirm('Replace current text?'))return;
+  ed.value=shown[i].text+'\n\n';ed.focus();
+  ed.setSelectionRange(ed.value.length,ed.value.length);update();
+}
+
+function setGoal(){goal=+document.getElementById('gsel').value;document.getElementById('gt').textContent=goal?`/ ${goal}`:'—';update()}
+
+function getCtx(){if(!actx)actx=new AudioCtx();return actx}
+function click(){
+  if(!document.getElementById('snd').checked)return;
+  try{const c=getCtx(),b=c.createBuffer(1,c.sampleRate*.035,c.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)*.6;
+    const s=c.createBufferSource(),g=c.createGain();g.gain.value=.12;
+    s.buffer=b;s.connect(g);g.connect(c.destination);s.start();}catch(e){}
+}
+function ding(){
+  try{const c=getCtx(),o=c.createOscillator(),g=c.createGain();
+    o.frequency.value=880;g.gain.setValueAtTime(.2,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.4);
+    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.4);}catch(e){}
+}
+
+ed.addEventListener('keydown',e=>{
+  if(!startTime){startTime=Date.now();startTimer()}
+  if(e.key==='Enter')ding();else if(e.key.length===1){click();keys++}
+  document.getElementById('skeys').textContent=keys;
+});
+ed.addEventListener('input',update);
+
+function startTimer(){
+  timer=setInterval(()=>{
+    const s=Math.floor((Date.now()-startTime)/1000);
+    document.getElementById('stime').textContent=`${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
+    const w=wc();document.getElementById('swpm').textContent=s>0?Math.round(w/(s/60)):0;
+  },1000);
+}
+
+function wc(){const t=ed.value.trim();return t?t.split(/\s+/).length:0}
+
+function update(){
+  const t=ed.value,w=wc(),ch=t.length;
+  const sen=(t.match(/[.!?]+/g)||[]).length;
+  const par=t.split(/\n\s*\n/).filter(p=>p.trim()).length||(t.trim()?1:0);
+  document.getElementById('wcp').textContent=`${w} words · ${ch} chars`;
+  document.getElementById('psen').textContent=`${sen} sentences`;
+  document.getElementById('ppar').textContent=`${par} paragraphs`;
+  document.getElementById('pread').textContent=`~${Math.max(1,Math.round(w/200))} min read`;
+  document.getElementById('gw').textContent=w;
+  if(goal){
+    const pct=Math.min(100,Math.round(w/goal*100));
+    document.getElementById('gf').style.width=pct+'%';
+    document.getElementById('gm').textContent=pct>=100?'🎉 Goal reached!':pct>=75?'Almost there!':pct>=50?'Halfway!':'Keep typing...';
+    prevPct=pct;
+  }
+}
+
+function getDrafts(){return JSON.parse(localStorage.getItem('rt2_drafts')||'[]')}
+function saveDraft(){
+  const t=ed.value.trim();if(!t){return}
+  const drafts=getDrafts();
+  const title=t.split('\n')[0].slice(0,35)||'Untitled';
+  drafts.unshift({id:Date.now(),title,text:t,words:wc(),date:new Date().toLocaleDateString()});
+  if(drafts.length>8)drafts.pop();
+  localStorage.setItem('rt2_drafts',JSON.stringify(drafts));
+  renderDrafts();
+}
+function deleteDraft(id){localStorage.setItem('rt2_drafts',JSON.stringify(getDrafts().filter(d=>d.id!==id)));renderDrafts()}
+function renderDrafts(){
+  const ds=getDrafts();
+  document.getElementById('dc').textContent=ds.length;
+  document.getElementById('drafts').innerHTML=ds.map(d=>`
+    <div class="draft-item">
+      <div onclick="loadDraft(${d.id})" style="flex:1">
+        <div class="di-title">${d.title}</div>
+        <div class="di-meta">${d.words} words · ${d.date}</div>
+      </div>
+      <button class="di-del" onclick="deleteDraft(${d.id})">✕</button>
+    </div>`).join('')||'<div style="font-size:.72rem;color:rgba(212,169,106,.3);font-style:italic">No drafts yet.</div>';
+}
+function loadDraft(id){
+  const d=getDrafts().find(x=>x.id===id);
+  if(d&&(!ed.value||confirm('Load this draft?'))){ed.value=d.text;update();ed.focus()}
+}
+function newDoc(){if(ed.value&&!confirm('Clear and start fresh?'))return;ed.value='';update();ed.focus()}
+function exportPDF(){
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><style>@import url('https://fonts.googleapis.com/css2?family=Special+Elite&display=swap');body{font-family:'Special Elite',cursive;font-size:13pt;line-height:2;margin:2.5cm;color:#1a0e05;background:#f2e4c8}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><pre>${ed.value.replace(/</g,'&lt;')}</pre></body></html>`);
+  w.document.close();setTimeout(()=>w.print(),600);
+}
+
+renderDrafts();update();ed.focus();
+</script>
+</body>
+</html>
